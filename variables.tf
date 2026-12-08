@@ -69,3 +69,26 @@ variable "enable_interface_endpoints" {
   default     = true
 }
 
+variable "alert_email" {
+  description = "Email address that receives alerts. Change this to your own."
+  type        = string
+  default     = "alerts@profcloud.com"
+}
+
+variable "dr_region" {
+  description = "Backup region. Calgary is also in Canada."
+  type        = string
+  default     = "ca-central-1"
+}
+
+variable "hl7_port" {
+  description = "Port the HL7 listener uses. 2575 is the standard HL7 port."
+  type        = number
+  default     = 2575
+}
+
+variable "hl7_listener_count" {
+  description = "Number of listener containers to run. Keep this at 0 until the container image is pushed to the repository."
+  type        = number
+  default     = 0
+}

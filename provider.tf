@@ -10,3 +10,16 @@ provider "aws" {
     }
   }
 }
+
+# Used only for the backup resources. It points at the region set by var.dr_region.
+provider "aws" {
+  alias  = "dr"
+  region = var.dr_region
+
+  default_tags {
+    tags = {
+      Project     = var.project_name
+      Environment = var.environment
+    }
+  }
+}
