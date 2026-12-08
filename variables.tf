@@ -51,3 +51,21 @@ variable "object_lock_days" {
   type        = number
   default     = 30
 }
+variable "raw_bucket_name" {
+  description = "Name of the raw bucket. S3 names must be lowercase with no spaces."
+  type        = string
+  default     = "hospital-transformation-raw-bucket-project"
+}
+
+variable "curated_bucket_name" {
+  description = "Name of the curated bucket. S3 names must be lowercase with no spaces."
+  type        = string
+  default     = "hospital-transformation-curated-bucket-project"
+}
+
+variable "enable_interface_endpoints" {
+  description = "Set to false to remove the paid private endpoints while you are not working."
+  type        = bool
+  default     = true
+}
+

@@ -1,7 +1,7 @@
 # Raw bucket
 # Holds the original files exactly as they arrived. Object Lock stops changes and deletes.
 resource "aws_s3_bucket" "raw" {
-  bucket              = "${local.name_prefix}-raw-${data.aws_caller_identity.current.account_id}"
+  bucket              = var.raw_bucket_name
   object_lock_enabled = true
 }
 
@@ -83,7 +83,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "raw" {
 # Curated bucket
 # Holds the cleaned data after identifying information is removed.
 resource "aws_s3_bucket" "curated" {
-  bucket = "${local.name_prefix}-curated-${data.aws_caller_identity.current.account_id}"
+  bucket = var.curated_bucket_name
 }
 
 resource "aws_s3_bucket_versioning" "curated" {
