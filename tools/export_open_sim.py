@@ -68,7 +68,7 @@ def message_type(message):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--count", type=int, default=1000)
+    parser.add_argument("--count", type=int, default=200)  # Small on purpose, this is an experiment.
     parser.add_argument("--out", default="hl7_samples")
     parser.add_argument("--schema", default="hl7v2")
     parser.add_argument("--table", default="messages")

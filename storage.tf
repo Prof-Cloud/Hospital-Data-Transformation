@@ -1,8 +1,12 @@
 # Raw bucket
-# Holds the original files exactly as they arrived. Object Lock stops changes and deletes.
+# Holds the original files exactly as they arrived. Object Lock capability remains enabled.
+# DEV/DEMO ONLY: Allows Terraform to delete all object versions when destroying the bucket,
+# provided no object-level retention period or legal hold is still active.
+# PRODUCTION: Set force_destroy = false and follow the organization's data-retention process.
 resource "aws_s3_bucket" "raw" {
   bucket              = var.raw_bucket_name
   object_lock_enabled = true
+  force_destroy       = true
 }
 
 # Versioning keeps every old copy of a file.
@@ -14,18 +18,27 @@ resource "aws_s3_bucket_versioning" "raw" {
   }
 }
 
-resource "aws_s3_bucket_object_lock_configuration" "raw" {
-  bucket = aws_s3_bucket.raw.id
-
-  rule {
-    default_retention {
-      mode = "GOVERNANCE"
-      days = var.object_lock_days
-    }
-  }
-
-  depends_on = [aws_s3_bucket_versioning.raw]
-}
+# OPTIONAL DEFAULT RETENTION — intentionally disabled for this project/demo.
+# The bucket still has Object Lock ENABLED above, so individual objects can receive
+# retention settings or legal holds when the application/workflow explicitly applies them.
+#
+# Uncomment this resource only when you intentionally want every newly written object
+# to receive default GOVERNANCE retention. While an object's retention or legal hold is
+# active, force_destroy = true cannot simply bypass it; bucket teardown may be blocked
+# until retention expires or an authorized workflow explicitly removes/bypasses it.
+#
+# resource "aws_s3_bucket_object_lock_configuration" "raw" {
+#   bucket = aws_s3_bucket.raw.id
+#
+#   rule {
+#     default_retention {
+#       mode = "GOVERNANCE"
+#       days = var.object_lock_days
+#     }
+#   }
+#
+#   depends_on = [aws_s3_bucket_versioning.raw]
+# }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "raw" {
   bucket = aws_s3_bucket.raw.id
@@ -81,9 +94,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "raw" {
 }
 
 # Curated bucket
-# Holds the cleaned data after identifying information is removed.
+# DEV/DEMO ONLY: Allows Terraform to empty and destroy this bucket.
+# PRODUCTION: Set force_destroy = false to prevent accidental data deletion.
 resource "aws_s3_bucket" "curated" {
-  bucket = var.curated_bucket_name
+  bucket        = var.curated_bucket_name
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_versioning" "curated" {
