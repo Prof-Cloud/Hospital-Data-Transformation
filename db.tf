@@ -20,5 +20,7 @@ resource "aws_dynamodb_table" "messages" {
     kms_key_arn = aws_kms_key.main.arn
   }
 
-  deletion_protection_enabled = true
+  # DEV/DEMO ONLY: Turned off so Terraform can destroy the table when the project ends.
+  # PRODUCTION: Set deletion_protection_enabled = true so the table cannot be deleted by accident.
+  deletion_protection_enabled = false
 }

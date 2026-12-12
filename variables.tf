@@ -69,16 +69,16 @@ variable "enable_interface_endpoints" {
   default     = true
 }
 
+# No default on purpose. Terraform asks for your own email address when you run terraform plan.
 variable "alert_email" {
-  description = "Email address that receives alerts. Change this to your own."
+  description = "Your email address. Alarm emails are sent here."
   type        = string
-  default     = "alerts@profcloud.com"
 }
 
 variable "dr_region" {
-  description = "Backup region. Calgary is also in Canada."
+  description = "Backup region. London (eu-west-2) is switched on in every account but is outside Canada. For a Canadian backup, use ca-west-1 (Calgary) after switching it on."
   type        = string
-  default     = "ca-central-1"
+  default     = "eu-west-2"
 }
 
 variable "hl7_port" {
@@ -91,4 +91,16 @@ variable "hl7_listener_count" {
   description = "Number of listener containers to run. Keep this at 0 until the container image is pushed to the repository."
   type        = number
   default     = 0
+}
+
+variable "lakeformation_database_name" {
+  description = "Glue database name for Lake Formation permissions"
+  type        = string
+  default     = "hdt_dev_curated"
+}
+
+variable "lakeformation_principal_arn" {
+  description = "IAM principal receiving Lake Formation permissions"
+  type        = string
+  default     = "arn:aws:iam::042881052645:user/terraform-udemy"
 }
