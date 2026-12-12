@@ -1,7 +1,10 @@
 # ---------- Logs bucket ----------
 # One bucket that receives audit logs, network logs and Config snapshots.
+# DEV/DEMO ONLY: Allows Terraform to empty and destroy this bucket.
+# PRODUCTION: Set force_destroy = false. Audit logs should be kept under the organization's retention rules.
 resource "aws_s3_bucket" "logs" {
-  bucket = "${local.name_prefix}-logs-${data.aws_caller_identity.current.account_id}"
+  bucket        = "${local.name_prefix}-logs-${data.aws_caller_identity.current.account_id}"
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_versioning" "logs" {
@@ -124,7 +127,7 @@ resource "aws_cloudtrail" "main" {
 # ---------- Network logs ----------
 # Records which connections were allowed or blocked inside the private network.
 resource "aws_flow_log" "vpc" {
-  vpc_id = aws_vpc.main.id
+  vpc_id               = aws_vpc.main.id
   traffic_type         = "ALL"
   log_destination_type = "s3"
   log_destination      = aws_s3_bucket.logs.arn

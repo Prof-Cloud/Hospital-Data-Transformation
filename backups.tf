@@ -1,7 +1,10 @@
 # Vault that stores the daily DynamoDB backups in the main region.
+# DEV/DEMO ONLY: force_destroy lets Terraform delete the vault together with its backups.
+# PRODUCTION: Set force_destroy = false.
 resource "aws_backup_vault" "main" {
-  name        = "${local.name_prefix}-vault"
-  kms_key_arn = aws_kms_key.main.arn
+  name          = "${local.name_prefix}-vault"
+  kms_key_arn   = aws_kms_key.main.arn
+  force_destroy = true
 }
 
 # Backups cannot be deleted for at least 7 days. This protects them from mistakes.
@@ -11,10 +14,13 @@ resource "aws_backup_vault_lock_configuration" "main" {
 }
 
 # Vault in the backup region that receives a copy of every backup.
+# DEV/DEMO ONLY: force_destroy lets Terraform delete the vault together with its backups.
+# PRODUCTION: Set force_destroy = false.
 resource "aws_backup_vault" "dr" {
-  provider    = aws.dr
-  name        = "${local.name_prefix}-vault-dr"
-  kms_key_arn = aws_kms_key.dr.arn
+  provider      = aws.dr
+  name          = "${local.name_prefix}-vault-dr"
+  kms_key_arn   = aws_kms_key.dr.arn
+  force_destroy = true
 }
 
 # Role that lets AWS Backup read the table and write to the vaults.

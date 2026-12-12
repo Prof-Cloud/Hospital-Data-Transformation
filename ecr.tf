@@ -3,6 +3,10 @@ resource "aws_ecr_repository" "listener" {
   name                 = "${local.name_prefix}-hl7-listener"
   image_tag_mutability = "MUTABLE"
 
+  # DEV/DEMO ONLY: Allows Terraform to delete the repository even if it still holds images.
+  # PRODUCTION: Set force_delete = false.
+  force_delete = true
+
   image_scanning_configuration {
     scan_on_push = true
   }
