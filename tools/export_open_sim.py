@@ -73,6 +73,7 @@ def main():
     parser.add_argument("--schema", default="hl7v2")
     parser.add_argument("--table", default="messages")
     parser.add_argument("--column", default=None)
+    parser.add_argument("--type", default=None, help="Only export one message type, for example ADT")
     args = parser.parse_args()
 
     url = os.environ.get("OPEN_SIM_DB_URL")
@@ -80,17 +81,33 @@ def main():
         sys.exit("Set OPEN_SIM_DB_URL to the NHS connection string from the Open Sim Hospital README.")
 
     schema, table = check_name(args.schema), check_name(args.table)
-    connection = psycopg2.connect(url, connect_timeout=15)
+    # A copied placeholder is the most common mistake, so check for it first.
+    if any(word in url for word in ("USER:PASSWORD", "HOST:PORT", "paste the connection")):
+        sys.exit("OPEN_SIM_DB_URL still holds placeholder text. Run the export command from Path B step 2 exactly as written.")
+
+    try:
+        connection = psycopg2.connect(url, connect_timeout=15)
+    except psycopg2.Error as error:
+        sys.exit(f"Could not connect to the database: {str(error).strip().splitlines()[0]}")
     connection.set_session(readonly=True)
     cursor = connection.cursor()
 
     column = check_name(args.column) if args.column else find_message_column(cursor, schema, table)
     print(f"Using column {column}")
 
-    cursor.execute(
-        f'SELECT "{column}" FROM "{schema}"."{table}" WHERE "{column}" IS NOT NULL ORDER BY random() LIMIT %s',
-        (args.count,),
-    )
+    if args.type:
+        if not NAME_PATTERN.match(args.type):
+            sys.exit("--type should be a short code such as ADT or ORU.")
+        # The message type sits in the first line, written like |ADT^A01|
+        cursor.execute(
+            f'SELECT "{column}" FROM "{schema}"."{table}" WHERE "{column}" IS NOT NULL AND "{column}" LIKE %s ORDER BY random() LIMIT %s',
+            (f"%|{args.type}^%", args.count),
+        )
+    else:
+        cursor.execute(
+            f'SELECT "{column}" FROM "{schema}"."{table}" WHERE "{column}" IS NOT NULL ORDER BY random() LIMIT %s',
+            (args.count,),
+        )
     rows = cursor.fetchall()
     connection.close()
 
@@ -106,6 +123,9 @@ def main():
         types[message_type(message)] += 1
         with open(os.path.join(args.out, f"{saved:05d}.hl7"), "w", newline="") as file:
             file.write(message)
+
+    if saved == 0 and args.type:
+        sys.exit(f"No messages of type {args.type} were found in this sample.")
 
     print(f"Saved {saved} messages to {args.out}/")
     for name, number in types.most_common():

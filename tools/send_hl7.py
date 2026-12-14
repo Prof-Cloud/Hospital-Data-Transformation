@@ -2,6 +2,7 @@
 import argparse
 import datetime
 import os
+import sys
 import random
 import socket
 
@@ -42,12 +43,16 @@ def build_message(number):
 
 def load_folder(folder):
     """Reads every .hl7 file in the folder, in name order."""
+    if not os.path.isdir(folder):
+        sys.exit(f"The folder {folder} was not found. Run the export step first (Path B step 3).")
     messages = []
     for name in sorted(os.listdir(folder)):
         if name.endswith(".hl7"):
             with open(os.path.join(folder, name), newline="") as file:
                 text = file.read().strip().replace("\r\n", "\r").replace("\n", "\r")
                 messages.append(text + "\r")
+    if not messages:
+        sys.exit(f"The folder {folder} has no .hl7 files. Run the export step first (Path B step 3).")
     return messages
 
 
