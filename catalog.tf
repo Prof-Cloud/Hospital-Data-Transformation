@@ -1,14 +1,21 @@
-# Catalog database that holds the table definition. Underscores are used because Athena does not accept dashes in database names.
+
+# Catalog database that holds the table definition.
+# Underscores are used because Athena does not accept dashes in database names.
 resource "aws_glue_catalog_database" "curated" {
   name = "${replace(local.name_prefix, "-", "_")}_curated"
-
 }
 
-# Describes the JSON files in the curated bucket as a table. Partition projection lets Athena find new days without any crawler.
+# Describes the JSON files in the curated bucket as a table.
+# Partition projection lets Athena find new days without any crawler.
 resource "aws_glue_catalog_table" "patient_visits" {
   name          = "patient_visits"
   database_name = aws_glue_catalog_database.curated.name
   table_type    = "EXTERNAL_TABLE"
+
+  # Ensure Lake Formation grants CREATE_TABLE before creating the Glue table.
+  depends_on = [
+    aws_lakeformation_data_lake_settings.main
+  ]
 
   parameters = {
     "classification"                = "json"

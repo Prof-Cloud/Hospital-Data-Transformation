@@ -208,6 +208,12 @@ resource "aws_iam_role_policy" "pipeline" {
         Effect   = "Allow"
         Action   = ["dynamodb:UpdateItem"]
         Resource = aws_dynamodb_table.messages.arn
+      },
+      # The message table is encrypted with our key, so the workflow needs the key to update a status.
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = aws_kms_key.main.arn
       }
     ]
   })
