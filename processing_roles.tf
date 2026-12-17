@@ -149,6 +149,12 @@ resource "aws_iam_role_policy" "glue" {
         Action   = ["s3:GetObject", "s3:ListBucket"]
         Resource = [aws_s3_bucket.raw.arn, "${aws_s3_bucket.raw.arn}/batch/*"]
       },
+      # The job's logs are encrypted with our key, so the job may attach the key to its log groups.
+      {
+        Effect   = "Allow"
+        Action   = ["logs:AssociateKmsKey"]
+        Resource = "arn:aws:logs:${var.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws-glue/*"
+      },
       {
         Effect   = "Allow"
         Action   = ["s3:GetObject"]

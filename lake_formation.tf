@@ -1,6 +1,5 @@
 
-# Identify the IAM user or role executing Terraform.
-# This avoids hardcoding an IAM username.
+# Identify the AWS account and identity executing Terraform.
 data "aws_iam_session_context" "current" {
   arn = data.aws_caller_identity.current.arn
 }
@@ -60,9 +59,6 @@ resource "aws_iam_role_policy" "lake_formation" {
 resource "aws_lakeformation_resource" "curated" {
   arn      = aws_s3_bucket.curated.arn
   role_arn = aws_iam_role.lake_formation.arn
-
-  # Account-level Lake Formation administration must
-  # already be configured by the bootstrap administrator.
 }
 
 # Allow the metrics Lambda to discover the curated database.
@@ -74,10 +70,15 @@ resource "aws_lakeformation_permissions" "metrics_database" {
     name       = aws_glue_catalog_database.curated.name
     catalog_id = data.aws_caller_identity.current.account_id
   }
+
+  # Ensure the database and registered S3 location exist first.
+  depends_on = [
+    aws_glue_catalog_database.curated,
+    aws_lakeformation_resource.curated
+  ]
 }
 
-# Allow the metrics Lambda to query all columns
-# except patient_hash.
+# Allow the metrics Lambda to query all columns except patient_hash.
 resource "aws_lakeformation_permissions" "metrics_columns" {
   principal   = aws_iam_role.metrics_api.arn
   permissions = ["SELECT"]
@@ -90,6 +91,7 @@ resource "aws_lakeformation_permissions" "metrics_columns" {
     excluded_column_names = ["patient_hash"]
   }
 
+  # Grant database discovery before granting column-level access.
   depends_on = [
     aws_lakeformation_permissions.metrics_database
   ]
